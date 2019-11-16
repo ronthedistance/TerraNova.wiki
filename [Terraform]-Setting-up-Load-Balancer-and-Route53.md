@@ -90,7 +90,7 @@ Now only one thing remains:
 ```
 resource "aws_acm_certificate_validation" "main" {
 certificate_arn = "${aws_acm_certificate.main.arn}"
-validation_record_fqdns = ["${aws_route53_record.validation.*.fqdn}"]
+validation_record_fqdns = "${aws_route53_record.validation.*.fqdn}"
 }
 ```
 
@@ -125,10 +125,10 @@ Right, but we also need an HTTPS. Syntax is similar BUT we will also utilize the
 ```
 listener {
 instance_port     = 443
-instance_protocol = "http"
+instance_protocol = "https"
 lb_port           = 443
-lb_protocol       = "http"
-acm_certificate_arn = "${aws_acm_certificate.default.0.arn}"
+lb_protocol       = "https"
+ssl_certificate_id = "${aws_acm_certificate.main.arn}"
 }
 ```
 
@@ -149,7 +149,7 @@ For us the target is HTTP:80, which means the Load Balancer will be simply check
 Now, the last part - instances. We need something to actually operate our website, database, access:
 
 ```
-instances                   = ["${aws_instance.project1-app.id}"]
+instances                   = ["${aws_instance.public.id}"]
 cross_zone_load_balancing   = true
 idle_timeout                = 400
 connection_draining         = true
