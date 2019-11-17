@@ -138,3 +138,41 @@ On top of that, Apache needs ownership and write permissions for all of the flar
       mode: 0755
       recurse: true
 ```
+
+#### Finalizing everything
+So now since most of the configuration is done, we just need to make sure the services are up and runnning.
+
+To enable TLS/SSL, use `a2enmod ssl` and `a2ensite defaul-ssl`
+```yaml
+- name: enable ssl through mod_ssl part 1 
+    become: yes
+    command: a2enmod ssl
+  - name: enable ssl through mod_ssl part 2 
+    become: yes
+    command: a2ensite default-ssl
+```
+To enable mod_rewrite for Apache used `a2enmod rewrite`
+```yaml
+- name: enable mod rewrite
+    become: yes
+    command: a2enmod rewrite
+```
+For fail2ban to work, we use the enable ssh through the ufw service and turn on ufw
+```yaml
+- name: allow ssh through ufw
+    become: yes
+    command: ufw allow ssh
+  - name: enable firewall
+    become: yes
+    service:
+      name: ufw
+      state: started
+```
+Finally to make sure all our changes go through, restart the apache2 service
+```yaml
+- name: start Apache
+    become: yes
+    service:
+      name: apache2
+      state: restarted
+```
