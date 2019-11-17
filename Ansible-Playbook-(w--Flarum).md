@@ -69,3 +69,72 @@ The following code is what I used.
     args:
       chdir: /var/www/html
 ```
+
+#### Allowing Apache permissions
+Now Apache must need specific permissions in order for the right webpage to be displayed
+
+For Flarum, the main index.php is located in the `/var/www/html/public` directory, and in order to display that, we must tell the "DocumentRoot" to point to that directory.  
+
+Additionally, in order for Apache to do URL rewrites correctly, another chunk of code must be added.
+
+The following code is for both HTTP and HTTPS 
+
+```yaml
+- name: modify apache2 config to point to flarum
+    become: yes
+    shell: sed -i "s%DocumentRoot /var/www/html%DocumentRoot /var/www/html/public%g" /etc/apache2/sites-available/000-default.conf
+  - name: modify apache2 config to allow rewrite
+    become: yes
+    blockinfile:
+      path: /etc/apache2/sites-available/000-default.conf
+      insertafter: "DocumentRoot /var/www/html/public"
+      block: |
+        <Directory /var/www/html/public>
+          AllowOverride All
+        </Directory>
+  - name: modify apache2 config to point to flarum
+    become: yes
+    shell: sed -i "s%DocumentRoot /var/www/html%DocumentRoot /var/www/html/public%g" /etc/apache2/sites-available/default-ssl.conf
+  - name: modify apache2 config to allow rewrite
+    become: yes
+    blockinfile:
+      path: /etc/apache2/sites-available/default-ssl.conf
+      insertafter: "DocumentRoot /var/www/html/public"
+      block: |
+        <Directory /var/www/html/public>
+          AllowOverride All
+        </Directory>
+```
+***Note** that you could create your own configuration file to have your own specific settings, in this case we are going with defaults*
+
+On top of that, Apache needs ownership and write permissions for all of the flarum files. To do this normally, we run `chmod` and `chown`. However since this is being run through ansible, there is a specific way to do it.
+
+```yaml
+- name: permissions for apache2 part 1
+    become: yes
+    file:
+      path: "/var/www/html/"
+      state: directory
+      owner: www-data
+      group: www-data
+      mode: 0755
+      recurse: true
+  - name: permissions for apache2 part 2
+    become: yes
+    file:
+      path: "/var/www/html/public/assets"
+      state: directory
+      owner: www-data
+      group: www-data
+      mode: 0755
+      recurse: true
+  - name: permissions for apache2 part 3
+    become: yes
+    file:
+      path: "/var/www/html/storage"
+      state: directory
+      owner: www-data
+      group: www-data
+      mode: 0755
+      recurse: true
+```
