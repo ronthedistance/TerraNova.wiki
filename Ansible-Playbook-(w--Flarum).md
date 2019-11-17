@@ -176,3 +176,14 @@ Finally to make sure all our changes go through, restart the apache2 service
       name: apache2
       state: restarted
 ```
+
+### MySQL 
+Flarum needs a database for that to work correctly, so we must create a database and user for flarum on mysql. However, I was not able to do that, so we will do it the old-fashioned way, manually adding a database called flarum and a user called flarum.
+```
+sudo mysql -u root
+    CREATE DATABASE flarum;
+    CREATE USER 'flarum'@'localhost' IDENTIFIED BY 'password';
+    GRANT ALL PRIVILEGES ON flarum.* To 'flarum'@'localhost';
+    FLUSH PRIVILEGES;
+    exit;
+```
